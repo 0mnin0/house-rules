@@ -26,10 +26,12 @@ Gloaguen et al. studied context files such as AGENTS.md for coding agents:
 > Gloaguen et al., "Evaluating AGENTS.md: Are Repository-Level Context Files Helpful for
 > Coding Agents?", ICLR 2026. arXiv:2602.11988. https://arxiv.org/abs/2602.11988
 
-The authors, from ETH Zurich, report that such context files tended to lower the rate at
-which coding agents solved tasks and raised inference cost by more than 20 percent. Their
-explanation is that extra requirements and unneeded overviews widen what the agent
-searches through.
+The authors, from ETH Zurich, report that such context files do not generally improve how
+often coding agents solve tasks, while raising inference cost by more than 20 percent on
+average. The agents followed the instructions well, but repository overviews did not help.
+The authors see context files as useful for non-standard practices an agent could not
+infer, and advise testing any such file before relying on it. Figures as of arXiv version 3
+(29 September 2026).
 
 How to read this honestly:
 
