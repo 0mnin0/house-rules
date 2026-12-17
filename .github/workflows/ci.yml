@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.x"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Lint every example rulebook
+        run: |
+          for rules in examples/*/HOUSE-RULES.md; do
+            python skills/house-rules/scripts/house_rules_lint.py "$rules"
+          done
+
+      - name: Scan the three examples (must have no findings)
+        run: |
+          for name in agency online-shop saas; do
+            python skills/house-rules/scripts/house_rules_scan.py "examples/$name/HOUSE-RULES.md" "examples/$name"
+          done

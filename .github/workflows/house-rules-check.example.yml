@@ -1,0 +1,49 @@
+# Template: check your own project against its HOUSE-RULES.md on every pull request.
+#
+# Copy this file to .github/workflows/house-rules-check.yml in your repository and
+# adjust RULES and SCAN_PATH. Both scripts only read files and exit with 1 when they
+# find something, which fails the check.
+#
+# GitHub runs every file in .github/workflows, so the job below is skipped inside the
+# house-rules repository itself. In your copy the condition is true and the job runs.
+
+name: House rules
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  RULES: HOUSE-RULES.md # path to your rulebook
+  SCAN_PATH: . # folder to scan
+  HOUSE_RULES_REF: main # pin a release tag or commit SHA for repeatable results
+
+jobs:
+  house-rules:
+    if: github.repository != '0mnin0/house-rules'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      # The scripts go to a temporary folder outside your project, so they are not scanned.
+      - name: Get the house-rules scripts
+        run: |
+          mkdir -p "$RUNNER_TEMP/house-rules"
+          for script in house_rules_lint.py house_rules_scan.py; do
+            curl -fsSL "https://raw.githubusercontent.com/0mnin0/house-rules/$HOUSE_RULES_REF/skills/house-rules/scripts/$script" \
+              -o "$RUNNER_TEMP/house-rules/$script"
+          done
+
+      - name: Lint HOUSE-RULES.md
+        run: python "$RUNNER_TEMP/house-rules/house_rules_lint.py" "$RULES"
+
+      - name: Scan the project
+        run: python "$RUNNER_TEMP/house-rules/house_rules_scan.py" "$RULES" "$SCAN_PATH"
